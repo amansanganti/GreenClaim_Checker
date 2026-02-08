@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GreenClaims Checker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container fade-in">
+        <h1 class="title">GreenClaims Checker 🌱</h1>
+        <p class="subtitle">
+            Detect potential greenwashing in eco-friendly product claims
+        </p>
+
+        <form method="POST" action="/" class="card">
+            <label>Paste an environmental claim</label>
+            <textarea name="claim_text" placeholder="Example: This product is eco-friendly and sustainable"></textarea>
+            <button type="submit">Analyze Claim</button>
+        </form>
+
+        {% if user_text %}
+        <div class="card result slide-up">
+            <h3>You entered</h3>
+            <p class="muted">{{ user_text }}</p>
+        </div>
+        {% endif %}
+
+        {% if found_terms %}
+        <div class="card warning slide-up">
+            <h3>⚠️ Potential Greenwashing Detected</h3>
+            <ul>
+                {% for term in found_terms %}
+                <li>
+                    <strong>{{ term }}</strong><br>
+                    <span class="muted">
+                        {{ explanations[term] }}
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if risk_level %}
+        <div class="card score slide-up">
+            <h3>Greenwashing Score: {{ score }}/100</h3>
+
+            <div class="progress-bar">
+                <div 
+                    class="progress-fill {{ risk_level|lower }}" 
+                    style="width: {{ score }}%;">
+                </div>
+            </div>
+
+            {% if risk_level == "LOW" %}
+                <p class="low">🟢 Low risk — fairly specific claim</p>
+            {% elif risk_level == "MEDIUM" %}
+                <p class="medium">🟠 Medium risk — some vague eco terms</p>
+            {% else %}
+                <p class="high">🔴 High risk — heavily vague language</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
