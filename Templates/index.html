@@ -2,64 +2,264 @@
 <html>
 <head>
     <title>GreenClaims Checker</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <div class="container fade-in">
-        <h1 class="title">GreenClaims Checker 🌱</h1>
-        <p class="subtitle">
-            Detect potential greenwashing in eco-friendly product claims
+
+<nav class="navbar">
+    <a href="/" class="logo">🌱 GreenClaims Checker</a>
+    <div class="nav-links">
+        <a href="/">Analyzer</a>
+        <a href="/learn">Learn</a>
+    </div>
+</nav>
+
+<div class="container">
+
+<h1>Analyze Environmental Claims</h1>
+
+<p class="hero-subtext">
+  Analyze environmental claims for greenwashing, vague language, and missing evidence.
+  Built to help consumers, brands, and regulators spot misleading sustainability claims.
+</p>
+
+<form method="POST" action="/">
+    <textarea
+        name="claim_text"
+        placeholder="Example: This product is eco-friendly and sustainable"
+        required
+    ></textarea>
+    <button type="submit">Analyze Claim</button>
+</form>
+<div class="card how-it-works">
+  <h3>How this analysis works</h3>
+  <ol>
+    <li>We scan your claim for vague environmental terms</li>
+    <li>We score potential greenwashing risk</li>
+    <li>We show missing evidence & improvement tips</li>
+  </ol>
+</div>
+
+{% if user_text %}
+
+<!-- 🔴 SUMMARY WARNING -->
+<div class="card warning slide-up">
+    <h3>⚠️ Potential Greenwashing Detected</h3>
+    <p>{{ found_terms|length }} vague term(s) detected</p>
+</div>
+
+<!-- 📊 SCORE + PROGRESS -->
+<div class="card slide-up">
+    <h3>Greenwashing Score: {{ score }}/100</h3>
+    <p>Risk Level: <strong>{{ risk_level }}</strong></p>
+
+    <div class="progress-bar">
+        <div class="progress-fill {{ risk_level|lower }}"
+             style="width: {{ score }}%;">
+        </div>
+    </div>
+</div>
+<div class="card slide-up">
+    <h3>📊 Evidence Confidence</h3>
+
+    <p>
+        <strong>{{ evidence_confidence }}%</strong> confidence that this claim
+        is supported by real, verifiable evidence.
+    </p>
+
+    {% if evidence_confidence >= 70 %}
+        <p class="good">High confidence – claim is relatively well supported.</p>
+    {% elif evidence_confidence >= 40 %}
+        <p class="warning-text">Moderate confidence – more evidence recommended.</p>
+    {% else %}
+        <p class="bad">Low confidence – claim lacks sufficient proof.</p>
+    {% endif %}
+</div>
+
+{% if user_text and not found_terms %}
+<div class="card success slide-up">
+    <h3>✅ No Greenwashing Detected</h3>
+
+    <p>
+        This claim appears specific, measurable, and supported by evidence.
+    </p>
+
+    <ul>
+        <li>No vague environmental marketing terms detected</li>
+        <li>Quantitative data found (e.g. percentages)</li>
+        <li>Recognized certification referenced</li>
+    </ul>
+
+    <div class="metrics">
+        <p><strong>Greenwashing Score:</strong> 0 / 100</p>
+        <p><strong>Claim Strength:</strong> {{ claim_strength }} / 100</p>
+        <p><strong>Evidence Confidence:</strong> {{ evidence_confidence }} / 100</p>
+    </div>
+
+    <p class="muted">
+        This is an example of a high-credibility environmental claim.
+    </p>
+</div>
+{% endif %}
+
+    {% if user_text and not found_terms %}
+    <div class="card success slide-up">
+    <h3>✅ No Greenwashing Detected</h3>
+    <p>
+        This claim appears specific, measurable, and supported by evidence.
+    </p>
+
+    <ul>
+        <li>Includes quantitative data (e.g. percentages)</li>
+        <li>References recognized standards or certifications</li>
+        <li>Avoids vague environmental marketing language</li>
+    </ul>
+    </div>
+    {% endif %}
+
+<div class="card info">
+  <h3>What does this score mean?</h3>
+  <ul>
+    <li><strong>0–20:</strong> Specific, low-risk claim</li>
+    <li><strong>21–60:</strong> Some vague language detected</li>
+    <li><strong>61–100:</strong> High risk of greenwashing</li>
+  </ul>
+</div>
+
+{% if detected_patterns %}
+<div class="card slide-up">
+    <h3>🧠 Detected Greenwashing Pattern(s)</h3>
+    <ul>
+        {% for pattern in detected_patterns %}
+            <li>⚠️ {{ pattern }}</li>
+        {% endfor %}
+    </ul>
+    <p class="muted">
+        These patterns indicate how misleading environmental language is being used.
+    </p>
+</div>
+{% endif %}
+
+<!-- 💪 CLAIM STRENGTH -->
+<div class="card slide-up">
+    <h3>💪 Claim Strength</h3>
+    <p><strong>{{ claim_strength }}/100</strong></p>
+    <p class="muted">Higher means your claim is more specific and credible.</p>
+</div>
+{% if not found_terms %}
+<div class="card success slide-up">
+    <h3>✅ No Greenwashing Detected</h3>
+
+    <p>
+        This claim appears specific, measurable, and supported by evidence.
+    </p>
+
+    <ul>
+        <li>No vague environmental terms detected</li>
+        <li>Quantitative information found</li>
+        <li>Credible certification referenced</li>
+    </ul>
+
+    <p><strong>Greenwashing Score:</strong> {{ score }}/100</p>
+    <p><strong>Claim Strength:</strong> {{ claim_strength }}/100</p>
+    <p><strong>Evidence Confidence:</strong> {{ evidence_confidence }}/100</p>
+</div>
+{% endif %}
+
+{% if ai_rewritten_claim %}
+<div class="card ai-rewrite slide-up">
+    <h3>🤖 AI-Improved Claim</h3>
+
+    <p><strong>Original:</strong></p>
+    <p class="original-claim">“{{ user_text }}”</p>
+
+    <p><strong>Improved (AI-assisted):</strong></p>
+    <p class="improved-claim">
+        “{{ ai_rewritten_claim }}”
+    </p>
+
+    <p class="muted">
+        This rewrite replaces vague language with clearer, evidence-oriented wording.
+    </p>
+</div>
+{% endif %}
+<!-- 🔍 DETAILED BREAKDOWN -->
+<div class="card slide-up">
+    <h3>🔍 Claim Breakdown</h3>
+
+    {% for term in found_terms %}
+    <div class="term-block">
+        <h4>{{ term }}</h4>
+
+        <p><strong>Why it’s vague:</strong><br>
+            {{ explanations[term] }}
         </p>
 
-        <form method="POST" action="/" class="card">
-            <label>Paste an environmental claim</label>
-            <textarea name="claim_text" placeholder="Example: This product is eco-friendly and sustainable"></textarea>
-            <button type="submit">Analyze Claim</button>
-        </form>
-
-        {% if user_text %}
-        <div class="card result slide-up">
-            <h3>You entered</h3>
-            <p class="muted">{{ user_text }}</p>
-        </div>
+        {% if evidence_needed.get(term) %}
+        <p><strong>Evidence you should provide:</strong></p>
+        <ul>
+            {% for item in evidence_needed[term] %}
+                <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
         {% endif %}
 
-        {% if found_terms %}
-        <div class="card warning slide-up">
-            <h3>⚠️ Potential Greenwashing Detected</h3>
-            <ul>
-                {% for term in found_terms %}
-                <li>
-                    <strong>{{ term }}</strong><br>
-                    <span class="muted">
-                        {{ explanations[term] }}
-                    </span>
-                </li>
-                {% endfor %}
-            </ul>
-        </div>
+        {% if rewrite_examples %}
+        <p><strong>How to improve:</strong><br>
+            {{ rewrite_examples[loop.index0] }}
+        </p>
         {% endif %}
 
-        {% if risk_level %}
-        <div class="card score slide-up">
-            <h3>Greenwashing Score: {{ score }}/100</h3>
-
-            <div class="progress-bar">
-                <div 
-                    class="progress-fill {{ risk_level|lower }}" 
-                    style="width: {{ score }}%;">
-                </div>
-            </div>
-
-            {% if risk_level == "LOW" %}
-                <p class="low">🟢 Low risk — fairly specific claim</p>
-            {% elif risk_level == "MEDIUM" %}
-                <p class="medium">🟠 Medium risk — some vague eco terms</p>
-            {% else %}
-                <p class="high">🔴 High risk — heavily vague language</p>
-            {% endif %}
-        </div>
-        {% endif %}
+        <hr>
     </div>
+    {% endfor %}
+</div>
+
+<!-- 🏭 INDUSTRY CONTEXT -->
+{% if industry_hint %}
+<div class="card slide-up">
+    <h3>🏭 Industry Context</h3>
+    <p>{{ industry_hint }}</p>
+</div>
+{% endif %}
+<div class="card verdict slide-up">
+  <h3>📌 Final Verdict</h3>
+
+  {% if risk_level == "LOW" %}
+    <p>
+      This claim is relatively specific and presents a low risk of greenwashing,
+      but adding supporting evidence would improve credibility.
+    </p>
+  {% elif risk_level == "MEDIUM" %}
+    <p>
+      This claim contains vague environmental language and should be clarified
+      with measurable data, certifications, or standards.
+    </p>
+  {% else %}
+    <p>
+      This claim shows strong signs of greenwashing and lacks concrete,
+      verifiable environmental evidence.
+    </p>
+  {% endif %}
+</div>
+<div class="card trust">
+  <h3>Why trust this tool?</h3>
+  <ul>
+    <li>Based on global sustainability standards (ISO, ESG, SDGs)</li>
+    <li>Focused on evidence, not marketing language</li>
+    <li>Designed to promote transparent environmental communication</li>
+  </ul>
+</div>
+<div class="card learn-inline">
+  <p>
+    Want to understand <strong>why</strong> these terms are risky and what real sustainability proof looks like?
+  </p>
+  <a href="/learn" class="learn-button">Go to Learning Hub →</a>
+</div>
+
+{% endif %}
+
+
+</div>
 </body>
 </html>
